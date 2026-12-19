@@ -107,7 +107,8 @@ function draw() {
       <div class="grid">${f.map(card).join('') || '<p class="st">Ничего не найдено</p>'}</div>`;
     const i = document.getElementById('q'); if (q) { i.focus(); i.setSelectionRange(q.length, q.length); }
   } else if (view === 'detail') el.innerHTML = detail(mod(sel));
-  else if (view === 'active') {
+  else if (view === 'updates') { renderUpdatesPage();
+  } else if (view === 'active') {
     const m = mod(st.active);
     el.innerHTML = `<h2>Активные обои</h2>` + (m ? `<div class="big" style="background:${grad(m)}"></div><h2>${esc(m.name)}</h2>
       <p class="st">Состояние: ${st.paused ? 'приостановлено' : 'работает'}</p><div class="row">
