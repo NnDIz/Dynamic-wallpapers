@@ -9,7 +9,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 const defaults = { active: null, previous: null, paused: false, fps: 60, startMinimized: true,
   pauseFullscreen: true, pauseLocked: true, modules: {} };
-let st, catalog = [], ui, wp, tray, locked = false, covered = false, quitting = false;
+let st, catalog = [], ui, wp, tray, locked = false, covered = false, quitting = false, lastWpRestart = 0;
 const disabled = {};
 let updateInfo = null, updateFile = null, updateBusy = false, lastUpdateStatus = null;
 const updateStatus = data => { lastUpdateStatus = data; if (ui && !ui.isDestroyed()) ui.webContents.send('update-status', data); };
@@ -17,6 +17,7 @@ async function checkForUpdates() {
   if (!app.isPackaged) return { available: false, skipped: true };
   try {
     updateInfo = await updater.check(app.getVersion());
+    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Mystic-Eye-Setup-${updateInfo.version}.exe`))) updateFile = null;
     const result = { ...updateInfo, downloadUrl: undefined };
     updateStatus({ state: updateInfo.available ? 'available' : 'current', ...result });
     return result;
@@ -63,12 +64,19 @@ function startWp() {
   wp = new BrowserWindow({ ...d.bounds, frame: debug, show: false, skipTaskbar: !debug, focusable: debug,
     resizable: debug, backgroundColor: '#000000',
     webPreferences: { preload: path.join(__dirname, 'src/preload.js'), backgroundThrottling: false } });
+  const wallpaperWindow = wp;
+  wp.on('closed', () => { if (wp === wallpaperWindow) wp = null; });
+  wp.webContents.on('did-fail-load', (_event, code, description) => {
+    log(`wallpaper load failed (${code}): ${description}`);
+    if (wp === wallpaperWindow && !wp.isDestroyed()) wp.destroy();
+  });
   wp.loadFile('src/host.html');
-  wp.once('ready-to-show', () => {
-    wp.showInactive();
+  wallpaperWindow.once('ready-to-show', () => {
+    if (wp !== wallpaperWindow || wallpaperWindow.isDestroyed()) return;
+    wallpaperWindow.showInactive();
     if (debug) return;
-    wp.setIgnoreMouseEvents(true);
-    try { win32.attach(wp, screen.dipToScreenRect(null, d.bounds)); }
+    wallpaperWindow.setIgnoreMouseEvents(true);
+    try { win32.attach(wallpaperWindow, screen.dipToScreenRect(null, d.bounds)); }
     catch (e) { log('attach: ' + e); stopWp(); }
   });
   wp.webContents.on('did-finish-load', () => toWp('load', {
@@ -115,10 +123,10 @@ ipcMain.handle('update-download', async () => {
     return { error: error.message };
   } finally { updateBusy = false; }
 });
-ipcMain.handle('update-install', () => {
+ipcMain.handle('update-install', async () => {
   if (!updateFile) return { error: 'Сначала скачайте обновление.' };
-  try { updater.install(updateFile, () => app.quit()); return { success: true }; }
-  catch (error) { log('update install: ' + error.message); return { error: error.message }; }
+  try { await updater.install(updateFile, () => app.quit()); return { success: true }; }
+  catch (error) { log('update install: ' + error.message); updateStatus({ state: 'error', message: error.message }); return { error: error.message }; }
 });
 ipcMain.handle('act', (_, name, arg) => {
   if (actions[name]?.(arg) !== 'quiet') { toWp('state', { paused: effPaused(), fps: st.fps }); push(); }
@@ -171,7 +179,13 @@ app.whenReady().then(() => {
   setInterval(() => {
     if (!debug && wp && !wp.isDestroyed()) covered = win32.desktopHidden(wp);
     toWp('state', { paused: effPaused(), fps: st.fps });
-    if (!debug && st.active && !win32.layerAlive()) startWp(); // Explorer перезапущен
+    const wallpaperMissing = !wp || wp.isDestroyed();
+    const desktopLayerMissing = !debug && wp && !wp.isDestroyed() && !win32.layerAlive();
+    if (!debug && st.active && (wallpaperMissing || desktopLayerMissing) && Date.now() - lastWpRestart > 3000) {
+      lastWpRestart = Date.now();
+      log(wallpaperMissing ? 'wallpaper window missing; restarting' : 'desktop layer missing; restarting');
+      startWp();
+    }
   }, 1000);
   powerMonitor.on('lock-screen', () => (locked = true));
   powerMonitor.on('unlock-screen', () => (locked = false));
