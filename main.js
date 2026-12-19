@@ -14,7 +14,12 @@ const disabled = {};
 let updateInfo = null, updateFile = null, updateBusy = false, lastUpdateStatus = null;
 const updateStatus = data => { lastUpdateStatus = data; if (ui && !ui.isDestroyed()) ui.webContents.send('update-status', data); };
 async function checkForUpdates() {
-  if (!app.isPackaged) return { available: false, skipped: true };
+  if (!app.isPackaged) {
+    const message = 'Проверка обновлений доступна в установленной версии приложения.';
+    updateStatus({ state: 'error', message });
+    return { error: message };
+  }
+  updateStatus({ state: 'checking' });
   try {
     updateInfo = await updater.check(app.getVersion());
     if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Mystic-Eye-Setup-${updateInfo.version}.exe`))) updateFile = null;
