@@ -11,8 +11,8 @@ const defaults = { active: null, previous: null, paused: false, fps: 60, startMi
   pauseFullscreen: true, pauseLocked: true, modules: {} };
 let st, catalog = [], ui, wp, tray, locked = false, covered = false, quitting = false;
 const disabled = {};
-let updateInfo = null, updateFile = null, updateBusy = false;
-const updateStatus = data => { if (ui && !ui.isDestroyed()) ui.webContents.send('update-status', data); };
+let updateInfo = null, updateFile = null, updateBusy = false, lastUpdateStatus = null;
+const updateStatus = data => { lastUpdateStatus = data; if (ui && !ui.isDestroyed()) ui.webContents.send('update-status', data); };
 async function checkForUpdates() {
   if (!app.isPackaged) return { available: false, skipped: true };
   try {
@@ -133,6 +133,7 @@ function openUI() {
     autoHideMenuBar: true, title: 'Live Wallpaper Engine',
     webPreferences: { preload: path.join(__dirname, 'src/preload.js') } });
   ui.loadFile('ui/index.html');
+  ui.webContents.on('did-finish-load', () => { if (lastUpdateStatus) updateStatus(lastUpdateStatus); });
   ui.on('close', e => { if (!quitting) { e.preventDefault(); ui.hide(); } }); // сворачиваем в трей
 }
 function updateTray() {
