@@ -38,8 +38,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run catalog tests
         run: npm test
+
+      - name: Verify native Koffi module inside Electron
+        run: npx electron tests/native-smoke.js
 
       - name: Build Windows installer
         run: npm run build
