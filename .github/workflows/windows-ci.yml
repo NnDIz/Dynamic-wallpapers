@@ -57,6 +57,7 @@ jobs:
         run: call BUILD.bat
 
       - name: Commit refreshed lockfile
+        if: github.event_name == 'push'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
