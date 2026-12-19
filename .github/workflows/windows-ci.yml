@@ -38,6 +38,13 @@ jobs:
       - name: Check production dependency advisories
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Validate Electron source syntax
+        shell: pwsh
+        run: |
+          node --check main.js
+          node --check src/updater.js
+          node --check src/preload.js
+
       - name: Run catalog tests
         run: npm test
 
