@@ -3,7 +3,7 @@
 :root{--bg:#141416;--p:#1d1d21;--p2:#26262b;--t:#e8e8ec;--m:#8d8d97;--a:#9b6bff;--r:12px}
 *{box-sizing:border-box}body{margin:0;display:flex;height:100vh;background:var(--bg);color:var(--t);font:14px 'Segoe UI Variable','Segoe UI',sans-serif;user-select:none}
 nav{width:200px;padding:20px 12px;background:#101012;display:flex;flex-direction:column;gap:4px}
-nav h1{font-size:15px;margin:0 8px 18px;font-weight:600}nav button{all:unset;padding:10px 12px;border-radius:8px;color:var(--m);cursor:pointer}
+nav h1{font-size:15px;margin:0 8px 18px;font-weight:600}.nav-version{margin-top:auto;padding:12px 8px 2px;color:var(--m);font-size:11px;border-top:1px solid var(--p2)}nav button{all:unset;padding:10px 12px;border-radius:8px;color:var(--m);cursor:pointer}
 nav button.on,nav button:hover{background:var(--p2);color:var(--t)}main{flex:1;overflow:auto;padding:28px 32px}
 h2{margin:0 0 18px;font-size:22px;font-weight:600}.bar{display:flex;gap:10px;margin-bottom:20px}
 input[type=search],select{background:var(--p);border:1px solid var(--p2);color:var(--t);border-radius:8px;padding:9px 12px;outline:0}input[type=search]{flex:1}
@@ -24,7 +24,7 @@ input[type=range]{width:200px;accent-color:var(--a)}input[type=color]{background
 .update-card{max-width:760px;background:var(--p);border:1px solid var(--p2);border-radius:14px;padding:22px}.update-card h3{margin:0 0 8px;font-size:17px}.update-card p{color:var(--m);line-height:1.5;margin:0 0 18px}.update-version{font-size:12px;color:var(--m);margin-top:16px}
 </style>
 <nav><h1>Live Wallpaper Engine</h1>
-<button data-v="gallery">Галерея</button><button data-v="active">Активные обои</button><button data-v="settings">Настройки</button><button data-v="updates">Обновления</button></nav>
+<button data-v="gallery">Галерея</button><button data-v="active">Активные обои</button><button data-v="settings">Настройки</button><button data-v="updates">Обновления</button><div class="nav-version" id="app-version">Версия…</div></nav>
 <div class="content"><section id="update-panel" hidden></section><main id="m"></main></div>
 <script>
 let S, view = 'gallery', sel = null, q = '', sort = 'name', updateState = { state: 'checking' };
@@ -32,6 +32,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const grad = m => `linear-gradient(135deg,${m.accent[0]},${m.accent[1]})`;
 const mod = id => S.catalog.find(m => m.id === id);
 host.on('ui', s => { S = s; draw(); });
+api.getVersion().then(v => { const el = document.getElementById('app-version'); if (el) el.textContent = 'Версия ' + v; });
 host.on('update-status', renderUpdate);
 api.get().then(s => { S = s; draw(); });
 function renderUpdate(u) {
