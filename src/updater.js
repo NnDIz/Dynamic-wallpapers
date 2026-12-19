@@ -46,7 +46,7 @@ function request(url, redirects = 0) {
 }
 
 function parseVersion(value) {
-  const match = /^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/.exec(String(value || ''));
+  const match = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(String(value || ''));
   if (!match) throw new Error(`Некорректная версия: ${value}`);
   return match.slice(1).map(Number);
 }
