@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-ci-${{ github.ref }}
@@ -32,10 +32,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Refresh lockfile for declared dependency versions
-        run: npm install --package-lock-only --ignore-scripts
-
-      - name: Install dependencies
+      - name: Verify lockfile is synchronized
         run: npm ci
 
       - name: Check production dependency advisories
@@ -55,15 +52,6 @@ jobs:
           BUILD_SKIP_TESTS: "1"
           BUILD_SKIP_INSTALL: "1"
         run: call BUILD.bat
-
-      - name: Commit refreshed lockfile
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git diff --cached --quiet || (git commit -m "build: refresh dependency lockfile" && git push)
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
