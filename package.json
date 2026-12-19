@@ -18,8 +18,8 @@
   "description": "Модульная платформа интерактивных живых обоев для Windows",
   "build": {
     "appId": "com.mysticeye.wallpaper",
-    "productName": "Live Wallpaper Engine",
-    "artifactName": "Live-Wallpaper-Engine-Setup-${version}.${ext}",
+    "productName": "Mystic Eye",
+    "artifactName": "Mystic-Eye-Setup-${version}.${ext}",
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/koffi/**"
@@ -33,7 +33,7 @@
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Live Wallpaper Engine",
+      "shortcutName": "Mystic Eye",
       "runAfterFinish": true
     }
   }
