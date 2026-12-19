@@ -52,7 +52,11 @@ function renderUpdate(u) {
   } else if (u.state === 'error') {
     panel.hidden = false;
     panel.innerHTML = `<div id="update-copy"><b>Не удалось проверить или загрузить обновление</b><small>${esc(u.message)}</small></div><button class="b" data-update-action="check">Повторить</button>`;
+  } else if (u.state === 'checking') {
+    panel.hidden = false;
+    panel.innerHTML = '<div id="update-copy"><b>Проверяем обновления…</b><small>Подключаемся к GitHub</small></div>';
   }
+  if (view === 'updates') renderUpdatesPage();
 }
 
 function renderUpdatesPage() {
