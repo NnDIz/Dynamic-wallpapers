@@ -1,30 +1,40 @@
 {
   "name": "mystic-eye",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "window": "electron . --window",
     "test": "node --test tests/catalog.test.js",
-    "build": "electron-builder --win nsis"
+    "build": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
-    "koffi": "^2.9.0"
+    "koffi": "^2.16.4"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.1"
   },
-  "description": "Интерактивные живые обои",
+  "description": "Модульная платформа интерактивных живых обоев для Windows",
   "build": {
     "appId": "com.mysticeye.wallpaper",
     "productName": "Mystic Eye",
+    "artifactName": "Mystic-Eye-Setup-${version}.${ext}",
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/koffi/**"
     ],
     "win": {
       "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mystic Eye",
+      "runAfterFinish": true
     }
   }
 }
