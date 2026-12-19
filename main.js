@@ -114,6 +114,7 @@ const actions = {
   rescan() { catalog = scan(path.join(__dirname, 'wallpapers')); }
 };
 ipcMain.handle('get', snapshot);
+ipcMain.handle('get-version', () => app.getVersion());
 ipcMain.handle('update-check', checkForUpdates);
 ipcMain.handle('update-download', async () => {
   if (!updateInfo || !updateInfo.available || updateBusy) return { error: 'Обновление сейчас недоступно.' };

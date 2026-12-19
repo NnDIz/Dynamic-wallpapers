@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('host', {
 });
 contextBridge.exposeInMainWorld('api', {
   get: () => ipcRenderer.invoke('get'),
+  getVersion: () => ipcRenderer.invoke('get-version'),
   act: (n, a) => ipcRenderer.invoke('act', n, a),
   checkUpdates: () => ipcRenderer.invoke('update-check'),
   downloadUpdate: () => ipcRenderer.invoke('update-download'),
