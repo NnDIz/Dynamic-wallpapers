@@ -47,8 +47,14 @@ jobs:
       - name: Verify native Koffi module inside Electron
         run: npx electron tests/native-smoke.js
 
-      - name: Build Windows installer
-        run: npm run build
+      - name: Build and verify the one-click Windows script
+        shell: cmd
+        env:
+          BUILD_NO_PROMPT: "1"
+          BUILD_SKIP_DEPS: "1"
+          BUILD_SKIP_TESTS: "1"
+          BUILD_SKIP_INSTALL: "1"
+        run: call BUILD.bat
 
       - name: Commit refreshed lockfile
         shell: bash
