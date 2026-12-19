@@ -6,7 +6,7 @@
     "start": "electron .",
     "window": "electron . --window",
     "test": "node --test tests/catalog.test.js",
-    "build": "electron-builder --win nsis"
+    "build": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "koffi": "^2.9.0"
