@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableExtensions
+if /I "%CI%"=="true" (
+  set "BUILD_NO_PROMPT=1"
+  set "BUILD_SKIP_DEPS=1"
+  set "BUILD_SKIP_TESTS=1"
+  set "BUILD_SKIP_INSTALL=1"
+)
 cd /d "%~dp0" || goto :fail
 
 title Live Wallpaper Engine - Build and Update
