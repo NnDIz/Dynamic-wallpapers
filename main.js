@@ -71,11 +71,12 @@ function startWp() {
     if (wp === wallpaperWindow && !wp.isDestroyed()) wp.destroy();
   });
   wp.loadFile('src/host.html');
-  wp.once('ready-to-show', () => {
-    wp.showInactive();
+  wallpaperWindow.once('ready-to-show', () => {
+    if (wp !== wallpaperWindow || wallpaperWindow.isDestroyed()) return;
+    wallpaperWindow.showInactive();
     if (debug) return;
-    wp.setIgnoreMouseEvents(true);
-    try { win32.attach(wp, screen.dipToScreenRect(null, d.bounds)); }
+    wallpaperWindow.setIgnoreMouseEvents(true);
+    try { win32.attach(wallpaperWindow, screen.dipToScreenRect(null, d.bounds)); }
     catch (e) { log('attach: ' + e); stopWp(); }
   });
   wp.webContents.on('did-finish-load', () => toWp('load', {
