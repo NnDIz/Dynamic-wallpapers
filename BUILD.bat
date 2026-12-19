@@ -17,8 +17,8 @@ echo    3. Run the project tests
 echo    4. Build a fresh Windows installer
 echo    5. Launch the installer to update the installed app
 echo.
-echo  The existing installation and wallpaper settings are kept
-echo  until the new installer is ready. User data is preserved.
+echo  The old installation is kept until the new installer is ready.
+echo  User data and wallpaper settings are preserved during upgrade.
 echo.
 
 where node >nul 2>nul
@@ -42,6 +42,8 @@ if not defined APP_VERSION (
 
 echo  App version: %APP_VERSION%
 echo.
+
+if /I "%BUILD_NO_PROMPT%"=="1" goto :confirmed
 choice /C YN /N /M "Start clean build and update? [Y/N]: "
 if errorlevel 2 (
   echo.
@@ -49,6 +51,7 @@ if errorlevel 2 (
   exit /b 0
 )
 
+:confirmed
 echo.
 echo [1/5] Removing previous build output...
 if exist "dist" (
@@ -60,14 +63,22 @@ if exist "dist" (
 )
 
 echo.
-echo [2/5] Installing locked dependencies...
-call npm ci
-if errorlevel 1 goto :fail
+if /I "%BUILD_SKIP_DEPS%"=="1" (
+  echo [2/5] Dependencies were installed by CI. Skipping npm ci.
+) else (
+  echo [2/5] Installing locked dependencies...
+  call npm ci
+  if errorlevel 1 goto :fail
+)
 
 echo.
-echo [3/5] Running tests...
-call npm test
-if errorlevel 1 goto :fail
+if /I "%BUILD_SKIP_TESTS%"=="1" (
+  echo [3/5] Tests were run by CI. Skipping duplicate test run.
+) else (
+  echo [3/5] Running tests...
+  call npm test
+  if errorlevel 1 goto :fail
+)
 
 echo.
 echo [4/5] Building the Windows installer...
@@ -81,6 +92,8 @@ if not exist "%INSTALLER%" (
   goto :fail
 )
 
+if /I "%BUILD_SKIP_INSTALL%"=="1" goto :success
+
 echo.
 echo [5/5] Starting the new installer...
 echo The NSIS installer will replace the previous Mystic Eye version.
@@ -92,12 +105,14 @@ if errorlevel 1 (
   goto :fail
 )
 
+:success
 echo.
 echo  ==========================================================
-echo   SUCCESS - Mystic Eye %APP_VERSION% is installed.
+echo   SUCCESS - Mystic Eye %APP_VERSION% is ready.
 echo   Installer: %INSTALLER%
 echo  ==========================================================
 echo.
+if /I "%BUILD_SKIP_INSTALL%"=="1" exit /b 0
 pause
 exit /b 0
 
@@ -109,5 +124,6 @@ echo   The old installed app is not uninstalled before the new
 echo   installer has been built successfully.
 echo  ==========================================================
 echo.
+if /I "%BUILD_SKIP_INSTALL%"=="1" exit /b 1
 pause
 exit /b 1
