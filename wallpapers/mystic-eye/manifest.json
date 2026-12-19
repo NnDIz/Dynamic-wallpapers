@@ -1,0 +1,15 @@
+{ "id": "mystic-eye", "name": "Mystic Eye", "category": "Существа", "apiVersion": 1, "version": "1.0.0",
+  "description": "Реалистичный мистический глаз: следит за курсором, моргает, зажмуривается при удержании.",
+  "accent": ["#8c2df2", "#08b8b3"],
+  "capabilities": ["eyeTracking", "eyeInteraction", "autonomous", "colors"],
+  "scripts": ["motion.js", "lids.js", "module.js"],
+  "settings": [
+    { "key": "tracking", "label": "Следить за курсором", "type": "checkbox", "default": true, "group": "Поведение", "capability": "eyeTracking" },
+    { "key": "speed", "label": "Скорость взгляда", "type": "range", "min": 0.3, "max": 2.5, "step": 0.1, "default": 1, "group": "Поведение", "capability": "eyeTracking" },
+    { "key": "blink", "label": "Средний интервал моргания, с", "type": "range", "min": 2, "max": 12, "step": 0.5, "default": 4.5, "group": "Поведение", "capability": "eyeInteraction" },
+    { "key": "size", "label": "Размер", "type": "range", "min": 0.5, "max": 1.6, "step": 0.05, "default": 1, "group": "Внешний вид" },
+    { "key": "glow", "label": "Свечение", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 1, "group": "Внешний вид", "capability": "colors" },
+    { "key": "inner", "label": "Цвет у зрачка", "type": "color", "default": "#8c2df2", "group": "Цвета", "capability": "colors" },
+    { "key": "outer", "label": "Цвет края радужки", "type": "color", "default": "#08b8b3", "group": "Цвета", "capability": "colors" },
+    { "key": "halo", "label": "Цвет свечения", "type": "color", "default": "#4d59e6", "group": "Цвета", "capability": "colors" }
+  ] }

@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><title>Live Wallpaper Engine</title>
+<style>
+:root{--bg:#141416;--p:#1d1d21;--p2:#26262b;--t:#e8e8ec;--m:#8d8d97;--a:#9b6bff;--r:12px}
+*{box-sizing:border-box}body{margin:0;display:flex;height:100vh;background:var(--bg);color:var(--t);font:14px 'Segoe UI Variable','Segoe UI',sans-serif;user-select:none}
+nav{width:200px;padding:20px 12px;background:#101012;display:flex;flex-direction:column;gap:4px}
+nav h1{font-size:15px;margin:0 8px 18px;font-weight:600}nav button{all:unset;padding:10px 12px;border-radius:8px;color:var(--m);cursor:pointer}
+nav button.on,nav button:hover{background:var(--p2);color:var(--t)}main{flex:1;overflow:auto;padding:28px 32px}
+h2{margin:0 0 18px;font-size:22px;font-weight:600}.bar{display:flex;gap:10px;margin-bottom:20px}
+input[type=search],select{background:var(--p);border:1px solid var(--p2);color:var(--t);border-radius:8px;padding:9px 12px;outline:0}input[type=search]{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--p);border-radius:var(--r);overflow:hidden;transition:transform .15s}.card:hover{transform:translateY(-2px)}
+.pv{height:130px;display:grid;place-items:center;font-size:12px;color:#fff9;letter-spacing:.08em}.cb{padding:14px}
+.cb b{font-size:15px}.tag{float:right;font-size:11px;color:var(--m)}.cb p{color:var(--m);margin:8px 0 14px;min-height:36px;font-size:13px}
+.row{display:flex;gap:8px}button.b{all:unset;padding:8px 14px;border-radius:8px;background:var(--p2);cursor:pointer;text-align:center}
+button.b:hover{background:#33333a}button.pri{background:var(--a);color:#fff}button.pri:hover{background:#b08aff}
+.err{color:#ff8a8a;font-size:12px;margin:0 0 10px;user-select:text}.big{height:220px;border-radius:var(--r);margin-bottom:20px}
+fieldset{border:0;background:var(--p);border-radius:var(--r);padding:8px 18px 14px;margin:0 0 14px}legend{padding:0;color:var(--m);font-size:12px;float:left;width:100%;margin:10px 0}
+label{display:flex;align-items:center;gap:12px;padding:8px 0;clear:both}label span{flex:1}output{width:42px;color:var(--m);text-align:right}
+input[type=range]{width:200px;accent-color:var(--a)}input[type=color]{background:none;border:0;width:40px;height:26px}
+.st{color:var(--m);margin:0 0 16px}
+</style>
+<nav><h1>Live Wallpaper Engine</h1>
+<button data-v="gallery">Галерея</button><button data-v="active">Активные обои</button><button data-v="settings">Настройки</button></nav>
+<main id="m"></main>
+<script>
+let S, view = 'gallery', sel = null, q = '', sort = 'name';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const grad = m => `linear-gradient(135deg,${m.accent[0]},${m.accent[1]})`;
+const mod = id => S.catalog.find(m => m.id === id);
+host.on('ui', s => { S = s; draw(); }); api.get().then(s => { S = s; draw(); });
+
+function card(m) {
+  const bad = m.errors.length || m.disabled;
+  return `<div class="card"><div class="pv" style="background:${grad(m)}">${esc(m.name.toUpperCase())}</div><div class="cb">
+  <span class="tag">${esc(m.category)}</span><b>${esc(m.name)}</b><p>${esc(m.description)}</p>
+  ${bad ? `<p class="err">Недоступно: ${esc(m.disabled || m.errors.join('; '))}</p>` : ''}
+  <div class="row"><button class="b" data-open="${m.id}">Просмотр</button>
+  <button class="b pri" data-apply="${m.id}" ${bad ? 'disabled' : ''}>${S.st.active === m.id ? 'Применено' : 'Применить'}</button></div></div></div>`;
+}
+function control(id, s) {
+  const v = S.values[id][s.key], k = `data-id="${id}" data-k="${s.key}"`;
+  if (s.type === 'range') return `<label><span>${esc(s.label)}</span><input type="range" ${k} min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"><output>${v}</output></label>`;
+  if (s.type === 'color') return `<label><span>${esc(s.label)}</span><input type="color" ${k} value="${v}"></label>`;
+  if (s.type === 'checkbox') return `<label><span>${esc(s.label)}</span><input type="checkbox" ${k} ${v ? 'checked' : ''}></label>`;
+  return `<label><span>${esc(s.label)}</span><select ${k}>${s.options.map(o => `<option ${o == v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+}
+function detail(m) {
+  // показываем только то, что модуль поддерживает (по capabilities)
+  const list = m.settings.filter(s => !s.capability || m.capabilities.includes(s.capability));
+  const groups = [...new Set(list.map(s => s.group || 'Параметры'))];
+  return `<div class="row" style="margin-bottom:16px"><button class="b" data-v="gallery">← Назад</button>
+  <button class="b pri" data-apply="${m.id}" ${m.errors.length || m.disabled ? 'disabled' : ''}>Применить</button></div>
+  <div class="big" style="background:${grad(m)}"></div><h2>${esc(m.name)}</h2><p class="st">${esc(m.description)}</p>
+  ${groups.map(g => `<fieldset><legend>${esc(g)}</legend>${list.filter(s => (s.group || 'Параметры') === g).map(s => control(m.id, s)).join('')}</fieldset>`).join('')}`;
+}
+function draw() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === (view === 'detail' ? 'gallery' : view)));
+  const st = S.st, el = document.getElementById('m');
+  if (view === 'gallery') {
+    const f = S.catalog.filter(m => (m.name + m.category).toLowerCase().includes(q.toLowerCase()))
+      .sort((a, b) => a[sort].localeCompare(b[sort]));
+    el.innerHTML = `<h2>Галерея</h2><div class="bar"><input type="search" id="q" placeholder="Поиск по названию или категории" value="${esc(q)}">
+      <select id="sort"><option value="name">По названию</option><option value="category" ${sort === 'category' ? 'selected' : ''}>По категории</option></select></div>
+      <div class="grid">${f.map(card).join('') || '<p class="st">Ничего не найдено</p>'}</div>`;
+    const i = document.getElementById('q'); if (q) { i.focus(); i.setSelectionRange(q.length, q.length); }
+  } else if (view === 'detail') el.innerHTML = detail(mod(sel));
+  else if (view === 'active') {
+    const m = mod(st.active);
+    el.innerHTML = `<h2>Активные обои</h2>` + (m ? `<div class="big" style="background:${grad(m)}"></div><h2>${esc(m.name)}</h2>
+      <p class="st">Состояние: ${st.paused ? 'приостановлено' : 'работает'}</p><div class="row">
+      <button class="b" data-open="${m.id}">Настройки</button><button class="b" data-a="pause">${st.paused ? 'Возобновить' : 'Приостановить'}</button>
+      <button class="b" data-a="prev" ${st.previous ? '' : 'disabled'}>Предыдущий вариант</button><button class="b" data-a="stop">Отключить</button></div>`
+      : `<p class="st">Живые обои отключены. Выберите вариант в галерее.</p>`);
+  } else {
+    const c = (k, t) => `<label><span>${t}</span><input type="checkbox" data-sys="${k}" ${st[k] ? 'checked' : ''}></label>`;
+    el.innerHTML = `<h2>Настройки</h2><fieldset><legend>Запуск</legend>${c('autostart', 'Запускать вместе с Windows')}${c('startMinimized', 'Запускаться свёрнутым в трей')}</fieldset>
+      <fieldset><legend>Производительность</legend>${c('pauseFullscreen', 'Пауза, когда рабочий стол закрыт окном или игрой')}${c('pauseLocked', 'Пауза при блокировке компьютера')}
+      <label><span>Лимит кадров</span><select data-sys="fps">${[15, 30, 60].map(n => `<option ${n == st.fps ? 'selected' : ''}>${n}</option>`).join('')}</select></label></fieldset>`;
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.dataset.v) { view = t.dataset.v; draw(); }
+  else if (t.dataset.open) { sel = t.dataset.open; view = 'detail'; draw(); }
+  else if (t.dataset.apply) api.act('apply', t.dataset.apply);
+  else if (t.dataset.a) api.act(t.dataset.a);
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'q') { q = el.value; draw(); } else if (el.id === 'sort') { sort = el.value; draw(); }
+  else if (el.dataset.sys) api.act('sys', { key: el.dataset.sys, value: el.type === 'checkbox' ? el.checked : +el.value });
+  else if (el.dataset.k) {
+    const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+    if (el.type === 'range') el.nextElementSibling.textContent = value;
+    S.values[el.dataset.id][el.dataset.k] = value;
+    api.act('set', { id: el.dataset.id, key: el.dataset.k, value });
+  }
+});
+</script>

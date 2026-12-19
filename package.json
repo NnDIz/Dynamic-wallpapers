@@ -1,0 +1,30 @@
+{
+  "name": "mystic-eye",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "window": "electron . --window",
+    "test": "node --test tests/catalog.test.js",
+    "build": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "Интерактивные живые обои",
+  "build": {
+    "appId": "com.mysticeye.wallpaper",
+    "productName": "Mystic Eye",
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/koffi/**"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
