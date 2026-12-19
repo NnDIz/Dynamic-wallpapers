@@ -29,6 +29,19 @@ The generated installer is:
 
 `dist/Mystic-Eye-Setup-<version>.exe`
 
+## In-app updates
+
+Packaged builds periodically check the latest public GitHub Release. When a newer version is published, the control panel shows an update notice, downloads the matching Windows installer with progress, and offers **Install and restart**. The installer upgrades the existing app; the stable application identity keeps user settings and wallpaper state in place.
+
+To publish an update:
+
+1. Increase `version` in `package.json` and synchronize the root version in `package-lock.json`.
+2. Commit and merge the change to `main`.
+3. Create and push a matching version tag, for example `v1.0.3`.
+4. GitHub Actions builds the Windows installer and attaches `Mystic-Eye-Setup-1.0.3.exe` to the GitHub Release.
+
+The updater reads only the latest public release and requires the installer asset name to match the release tag. Do not publish a release without the matching `.exe` asset.
+
 Manual commands:
 
 ```powershell
