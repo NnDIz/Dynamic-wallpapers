@@ -17,6 +17,7 @@ async function checkForUpdates() {
   if (!app.isPackaged) return { available: false, skipped: true };
   try {
     updateInfo = await updater.check(app.getVersion());
+    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Mystic-Eye-Setup-${updateInfo.version}.exe`))) updateFile = null;
     const result = { ...updateInfo, downloadUrl: undefined };
     updateStatus({ state: updateInfo.available ? 'available' : 'current', ...result });
     return result;
@@ -115,10 +116,10 @@ ipcMain.handle('update-download', async () => {
     return { error: error.message };
   } finally { updateBusy = false; }
 });
-ipcMain.handle('update-install', () => {
+ipcMain.handle('update-install', async () => {
   if (!updateFile) return { error: 'Сначала скачайте обновление.' };
-  try { updater.install(updateFile, () => app.quit()); return { success: true }; }
-  catch (error) { log('update install: ' + error.message); return { error: error.message }; }
+  try { await updater.install(updateFile, () => app.quit()); return { success: true }; }
+  catch (error) { log('update install: ' + error.message); updateStatus({ state: 'error', message: error.message }); return { error: error.message }; }
 });
 ipcMain.handle('act', (_, name, arg) => {
   if (actions[name]?.(arg) !== 'quiet') { toWp('state', { paused: effPaused(), fps: st.fps }); push(); }
