@@ -44,8 +44,10 @@ jobs:
           node --check main.js
           node --check src/updater.js
           node --check src/preload.js
+          node --check src/host.js
+          node --check wallpapers/mystic-eye/module.js
 
-      - name: Run catalog tests
+      - name: Run test suite
         run: npm test
 
       - name: Verify native Koffi module inside Electron
