@@ -26,6 +26,13 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Verify tag matches package version
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME.TrimStart('v')
+          $version = node -p "require('./package.json').version"
+          if ($tag -ne $version) { throw "Tag $tag does not match package version $version" }
+
       - name: Install locked dependencies
         run: npm ci
 
