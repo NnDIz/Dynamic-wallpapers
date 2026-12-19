@@ -12,12 +12,13 @@ echo  ==========================================================
 echo.
 echo  This script will:
 echo    1. Remove the previous build output in dist\
-echo    2. Install the exact dependencies from package-lock.json
+echo    2. Install exact dependencies from package-lock.json
 echo    3. Run the project tests
 echo    4. Build a fresh Windows installer
 echo    5. Launch the installer to update the installed app
 echo.
-echo  Your wallpaper settings and app data are kept during update.
+echo  The existing installation and wallpaper settings are kept
+echo  until the new installer is ready. User data is preserved.
 echo.
 
 where node >nul 2>nul
@@ -57,9 +58,6 @@ if exist "dist" (
     goto :fail
   )
 )
-mkdir "dist"
-if errorlevel 1 goto :fail
-rmdir "dist"
 
 echo.
 echo [2/5] Installing locked dependencies...
@@ -76,7 +74,7 @@ echo [4/5] Building the Windows installer...
 call npm run build
 if errorlevel 1 goto :fail
 
-set "INSTALLER=%CD%\dist\Live-Wallpaper-Engine-Setup-%APP_VERSION%.exe"
+set "INSTALLER=%CD%\dist\Mystic-Eye-Setup-%APP_VERSION%.exe"
 if not exist "%INSTALLER%" (
   echo [ERROR] Installer was not created:
   echo %INSTALLER%
@@ -85,7 +83,7 @@ if not exist "%INSTALLER%" (
 
 echo.
 echo [5/5] Starting the new installer...
-echo The NSIS installer will replace the previous app version.
+echo The NSIS installer will replace the previous Mystic Eye version.
 echo Existing app data and wallpaper settings will be preserved.
 echo.
 start /wait "" "%INSTALLER%"
@@ -96,7 +94,7 @@ if errorlevel 1 (
 
 echo.
 echo  ==========================================================
-echo   SUCCESS - Live Wallpaper Engine %APP_VERSION% is ready.
+echo   SUCCESS - Mystic Eye %APP_VERSION% is installed.
 echo   Installer: %INSTALLER%
 echo  ==========================================================
 echo.
@@ -107,8 +105,8 @@ exit /b 0
 echo.
 echo  ==========================================================
 echo   BUILD / UPDATE FAILED
-echo   Read the error above. The previous installed app was not
-echo   removed before a successful new installer was produced.
+echo   The old installed app is not uninstalled before the new
+echo   installer has been built successfully.
 echo  ==========================================================
 echo.
 pause
