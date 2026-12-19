@@ -27,13 +27,9 @@ node --version
 npm --version
 echo.
 
-if not exist "node_modules" (
-  echo [2/3] Installing project dependencies...
-  call npm ci
-  if errorlevel 1 goto :fail
-) else (
-  echo [2/3] Dependencies already installed. Skipping npm ci.
-)
+echo [2/3] Synchronizing dependencies with package.json and package-lock.json...
+call npm install
+if errorlevel 1 goto :fail
 
 echo.
 echo [3/3] Building Windows installer...
