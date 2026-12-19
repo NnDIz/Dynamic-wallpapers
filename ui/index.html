@@ -18,16 +18,41 @@ fieldset{border:0;background:var(--p);border-radius:var(--r);padding:8px 18px 14
 label{display:flex;align-items:center;gap:12px;padding:8px 0;clear:both}label span{flex:1}output{width:42px;color:var(--m);text-align:right}
 input[type=range]{width:200px;accent-color:var(--a)}input[type=color]{background:none;border:0;width:40px;height:26px}
 .st{color:var(--m);margin:0 0 16px}
+.content{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#update-panel{margin:20px 32px 0;padding:14px 18px;border:1px solid #393344;border-radius:12px;background:#201d27;display:flex;align-items:center;gap:14px}
+#update-panel[hidden]{display:none}#update-copy{flex:1;min-width:0}#update-copy b{display:block;margin-bottom:4px}#update-copy small{color:var(--m)}#update-progress{width:150px;accent-color:var(--a)}
 </style>
 <nav><h1>Live Wallpaper Engine</h1>
 <button data-v="gallery">Галерея</button><button data-v="active">Активные обои</button><button data-v="settings">Настройки</button></nav>
-<main id="m"></main>
+<div class="content"><section id="update-panel" hidden></section><main id="m"></main></div>
 <script>
 let S, view = 'gallery', sel = null, q = '', sort = 'name';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const grad = m => `linear-gradient(135deg,${m.accent[0]},${m.accent[1]})`;
 const mod = id => S.catalog.find(m => m.id === id);
-host.on('ui', s => { S = s; draw(); }); api.get().then(s => { S = s; draw(); });
+host.on('ui', s => { S = s; draw(); });
+host.on('update-status', renderUpdate);
+api.get().then(s => { S = s; draw(); });
+function renderUpdate(u) {
+  const panel = document.getElementById('update-panel');
+  if (!panel) return;
+  if (u.state === 'current') {
+    panel.hidden = false;
+    panel.innerHTML = `<div id="update-copy"><b>Установлена последняя версия · ${esc(u.currentVersion)}</b><small>Проверка обновлений через GitHub</small></div><button class="b" data-update-action="check">Проверить снова</button>`;
+  } else if (u.state === 'available') {
+    panel.hidden = false;
+    panel.innerHTML = `<div id="update-copy"><b>Доступно обновление · версия ${esc(u.version)}</b><small>${esc(u.name)}${u.notes ? ' — ' + esc(u.notes.slice(0, 180)) : ''}</small></div><button class="b pri" data-update-action="download">Скачать</button>`;
+  } else if (u.state === 'downloading') {
+    panel.hidden = false;
+    panel.innerHTML = `<div id="update-copy"><b>Загрузка обновления ${esc(u.version)}</b><small>Не закрывайте приложение до завершения загрузки</small></div><progress id="update-progress" max="100" value="${Number(u.progress) || 0}"></progress><span>${Number(u.progress) || 0}%</span>`;
+  } else if (u.state === 'downloaded') {
+    panel.hidden = false;
+    panel.innerHTML = `<div id="update-copy"><b>Обновление загружено · ${esc(u.version)}</b><small>Установщик готов. Приложение перезапустится.</small></div><button class="b pri" data-update-action="install">Установить и перезапустить</button>`;
+  } else if (u.state === 'error') {
+    panel.hidden = false;
+    panel.innerHTML = `<div id="update-copy"><b>Не удалось проверить или загрузить обновление</b><small>${esc(u.message)}</small></div><button class="b" data-update-action="check">Повторить</button>`;
+  }
+}
 
 function card(m) {
   const bad = m.errors.length || m.disabled;
@@ -80,7 +105,10 @@ function draw() {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || t.disabled) return;
-  if (t.dataset.v) { view = t.dataset.v; draw(); }
+  if (t.dataset.updateAction === 'check') api.checkUpdates();
+  else if (t.dataset.updateAction === 'download') api.downloadUpdate();
+  else if (t.dataset.updateAction === 'install') api.installUpdate();
+  else if (t.dataset.v) { view = t.dataset.v; draw(); }
   else if (t.dataset.open) { sel = t.dataset.open; view = 'detail'; draw(); }
   else if (t.dataset.apply) api.act('apply', t.dataset.apply);
   else if (t.dataset.a) api.act(t.dataset.a);

@@ -1,6 +1,7 @@
 const { app, BrowserWindow, screen, Tray, Menu, nativeImage, powerMonitor, ipcMain } = require('electron');
 const fs = require('fs'), path = require('path');
 const win32 = require('./src/windows'), { scan } = require('./src/catalog');
+const updater = require('./src/updater');
 
 const debug = process.argv.includes('--window'), quiet = process.argv.includes('--hidden');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
@@ -10,6 +11,21 @@ const defaults = { active: null, previous: null, paused: false, fps: 60, startMi
   pauseFullscreen: true, pauseLocked: true, modules: {} };
 let st, catalog = [], ui, wp, tray, locked = false, covered = false, quitting = false;
 const disabled = {};
+let updateInfo = null, updateFile = null, updateBusy = false, lastUpdateStatus = null;
+const updateStatus = data => { lastUpdateStatus = data; if (ui && !ui.isDestroyed()) ui.webContents.send('update-status', data); };
+async function checkForUpdates() {
+  if (!app.isPackaged) return { available: false, skipped: true };
+  try {
+    updateInfo = await updater.check(app.getVersion());
+    const result = { ...updateInfo, downloadUrl: undefined };
+    updateStatus({ state: updateInfo.available ? 'available' : 'current', ...result });
+    return result;
+  } catch (error) {
+    log('update check: ' + error.message);
+    updateStatus({ state: 'error', message: error.message });
+    return { error: error.message };
+  }
+}
 const dataFile = n => path.join(app.getPath('userData'), n);
 const log = m => { try { fs.appendFileSync(dataFile('log.txt'), `${new Date().toISOString()} ${m}\n`); } catch {} };
 
@@ -85,6 +101,25 @@ const actions = {
   rescan() { catalog = scan(path.join(__dirname, 'wallpapers')); }
 };
 ipcMain.handle('get', snapshot);
+ipcMain.handle('update-check', checkForUpdates);
+ipcMain.handle('update-download', async () => {
+  if (!updateInfo || !updateInfo.available || updateBusy) return { error: 'Обновление сейчас недоступно.' };
+  updateBusy = true; updateStatus({ state: 'downloading', progress: 0, version: updateInfo.version });
+  try {
+    updateFile = await updater.download(updateInfo, progress => updateStatus({ state: 'downloading', progress, version: updateInfo.version }));
+    updateStatus({ state: 'downloaded', version: updateInfo.version });
+    return { success: true };
+  } catch (error) {
+    log('update download: ' + error.message);
+    updateStatus({ state: 'error', message: error.message });
+    return { error: error.message };
+  } finally { updateBusy = false; }
+});
+ipcMain.handle('update-install', () => {
+  if (!updateFile) return { error: 'Сначала скачайте обновление.' };
+  try { updater.install(updateFile, () => app.quit()); return { success: true }; }
+  catch (error) { log('update install: ' + error.message); return { error: error.message }; }
+});
 ipcMain.handle('act', (_, name, arg) => {
   if (actions[name]?.(arg) !== 'quiet') { toWp('state', { paused: effPaused(), fps: st.fps }); push(); }
 });
@@ -98,6 +133,7 @@ function openUI() {
     autoHideMenuBar: true, title: 'Live Wallpaper Engine',
     webPreferences: { preload: path.join(__dirname, 'src/preload.js') } });
   ui.loadFile('ui/index.html');
+  ui.webContents.on('did-finish-load', () => { if (lastUpdateStatus) updateStatus(lastUpdateStatus); });
   ui.on('close', e => { if (!quitting) { e.preventDefault(); ui.hide(); } }); // сворачиваем в трей
 }
 function updateTray() {
@@ -121,6 +157,10 @@ function createTray() {
 
 app.whenReady().then(() => {
   load(); actions.rescan(); createTray();
+  if (app.isPackaged) {
+    setTimeout(checkForUpdates, 2500);
+    setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
+  }
   if (!(quiet && st.startMinimized)) openUI();
   startWp();
   setInterval(() => {
