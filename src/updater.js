@@ -41,7 +41,8 @@ async function check(currentVersion) {
   for await (const chunk of res) chunks.push(chunk);
   const release = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   const version = String(release.tag_name || '').replace(/^v/, '');
-  const asset = (release.assets || []).find(a => new RegExp(`^Mystic-Eye-Setup-${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.exe$`, 'i').test(a.name));
+  const expectedAsset = `Mystic-Eye-Setup-${version}.exe`.toLowerCase();
+  const asset = (release.assets || []).find(a => String(a.name).toLowerCase() === expectedAsset);
   if (!version || !asset) throw new Error('В последнем GitHub-релизе не найден установщик Mystic Eye.');
   return {
     available: compareVersions(version, currentVersion) > 0,
