@@ -157,7 +157,10 @@ function createTray() {
 
 app.whenReady().then(() => {
   load(); actions.rescan(); createTray();
-  if (app.isPackaged) setTimeout(checkForUpdates, 2500);
+  if (app.isPackaged) {
+    setTimeout(checkForUpdates, 2500);
+    setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
+  }
   if (!(quiet && st.startMinimized)) openUI();
   startWp();
   setInterval(() => {
