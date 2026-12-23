@@ -8,12 +8,12 @@ if /I "%CI%"=="true" (
 )
 cd /d "%~dp0" || goto :fail
 
-title Live Wallpaper Engine - Build and Update
+title Live Wallpapers - Build and Update
 color 0B
 
 echo.
 echo  ==========================================================
-echo           LIVE WALLPAPER ENGINE - BUILD ^& UPDATE
+echo           LIVE WALLPAPERS - BUILD ^& UPDATE
 echo  ==========================================================
 echo.
 echo  This script will:
@@ -91,7 +91,7 @@ echo [4/5] Building the Windows installer...
 call npm run build
 if errorlevel 1 goto :fail
 
-set "INSTALLER=%CD%\dist\Mystic-Eye-Setup-%APP_VERSION%.exe"
+set "INSTALLER=%CD%\dist\Live-Wallpapers-Setup-%APP_VERSION%.exe"
 if not exist "%INSTALLER%" (
   echo [ERROR] Installer was not created:
   echo %INSTALLER%
@@ -114,7 +114,7 @@ if errorlevel 1 (
 :success
 echo.
 echo  ==========================================================
-echo   SUCCESS - Mystic Eye %APP_VERSION% is ready.
+echo   SUCCESS - Live Wallpapers %APP_VERSION% is ready.
 echo   Installer: %INSTALLER%
 echo  ==========================================================
 echo.
