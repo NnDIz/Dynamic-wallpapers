@@ -22,7 +22,7 @@ async function checkForUpdates() {
   updateStatus({ state: 'checking' });
   try {
     updateInfo = await updater.check(app.getVersion());
-    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Mystic-Eye-Setup-${updateInfo.version}.exe`))) updateFile = null;
+    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Live-Wallpapers-Setup-${updateInfo.version}.exe`))) updateFile = null;
     const result = { ...updateInfo, downloadUrl: undefined };
     updateStatus({ state: updateInfo.available ? 'available' : 'current', ...result });
     return result;
