@@ -1,5 +1,5 @@
 {
-  "name": "mystic-eye",
+  "name": "live-wallpapers",
   "version": "1.0.5",
   "main": "main.js",
   "scripts": {
@@ -18,8 +18,8 @@
   "description": "Модульная платформа интерактивных живых обоев для Windows",
   "build": {
     "appId": "com.mysticeye.wallpaper",
-    "productName": "Mystic Eye",
-    "artifactName": "Mystic-Eye-Setup-${version}.${ext}",
+    "productName": "Live Wallpapers",
+    "artifactName": "Live-Wallpapers-Setup-${version}.${ext}",
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/koffi/**"
@@ -33,7 +33,7 @@
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Mystic Eye",
+      "shortcutName": "Live Wallpapers",
       "runAfterFinish": true
     }
   }
