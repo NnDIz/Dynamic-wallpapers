@@ -91,7 +91,7 @@ echo [4/5] Building the Windows installer...
 call npm run build
 if errorlevel 1 goto :fail
 
-set "INSTALLER=%CD%\dist\Mystic-Eye-Setup-%APP_VERSION%.exe"
+set "INSTALLER=%CD%\dist\Live-Wallpapers-Setup-%APP_VERSION%.exe"
 if not exist "%INSTALLER%" (
   echo [ERROR] Installer was not created:
   echo %INSTALLER%
@@ -102,7 +102,7 @@ if /I "%BUILD_SKIP_INSTALL%"=="1" goto :success
 
 echo.
 echo [5/5] Starting the new installer...
-echo The NSIS installer will replace the previous Mystic Eye version.
+echo The NSIS installer will replace the previous Live Wallpapers version.
 echo Existing app data and wallpaper settings will be preserved.
 echo.
 start /wait "" "%INSTALLER%"
@@ -114,7 +114,7 @@ if errorlevel 1 (
 :success
 echo.
 echo  ==========================================================
-echo   SUCCESS - Mystic Eye %APP_VERSION% is ready.
+echo   SUCCESS - Live Wallpapers %APP_VERSION% is ready.
 echo   Installer: %INSTALLER%
 echo  ==========================================================
 echo.
