@@ -25,7 +25,9 @@ The script removes only the previous build output in `dist\`, installs the exact
 
 If Mystic Eye is already installed, the NSIS installer upgrades it using the existing stable application ID and product identity. It replaces the installed program files while preserving the user's application data and wallpaper settings. The previous installation is not removed until the new installer has been built successfully.
 
-For upgrade compatibility with existing Mystic Eye installations, the internal NSIS product identity and `appId` are intentionally retained until an in-place migration has been tested on Windows. Do not change those identifiers independently. The updater accepts both legacy Mystic Eye release assets and the new Live Wallpapers asset name.\n\nThe generated installer is:
+For upgrade compatibility with existing Mystic Eye installations, the internal NSIS product identity and `appId` are intentionally retained until an in-place migration has been tested on Windows. Do not change those identifiers independently. The updater accepts both legacy Mystic Eye release assets and the new Live Wallpapers asset name.
+
+The generated installer is:
 
 `dist/Live-Wallpapers-Setup-<version>.exe`
 
