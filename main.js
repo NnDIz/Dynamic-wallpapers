@@ -22,7 +22,7 @@ async function checkForUpdates() {
   updateStatus({ state: 'checking' });
   try {
     updateInfo = await updater.check(app.getVersion());
-    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Mystic-Eye-Setup-${updateInfo.version}.exe`))) updateFile = null;
+    if (!updateInfo.available || (updateFile && !updateFile.endsWith(`Live-Wallpapers-Setup-${updateInfo.version}.exe`))) updateFile = null;
     const result = { ...updateInfo, downloadUrl: undefined };
     updateStatus({ state: updateInfo.available ? 'available' : 'current', ...result });
     return result;
@@ -144,7 +144,7 @@ ipcMain.on('module-error', (_, id, msg) => { // неисправный моду�
 function openUI() {
   if (ui && !ui.isDestroyed()) { ui.show(); ui.focus(); return; }
   ui = new BrowserWindow({ width: 1060, height: 700, minWidth: 820, minHeight: 560, backgroundColor: '#141416',
-    autoHideMenuBar: true, title: 'Live Wallpaper Engine',
+    autoHideMenuBar: true, title: 'Live Wallpapers',
     webPreferences: { preload: path.join(__dirname, 'src/preload.js') } });
   ui.loadFile('ui/index.html');
   ui.webContents.on('did-finish-load', () => { if (lastUpdateStatus) updateStatus(lastUpdateStatus); });
@@ -166,7 +166,7 @@ function createTray() {
     if (r < 7) px.set(r < 3 ? [20, 5, 10, 255] : [200, 180, 80, 255], i * 4);
   }
   tray = new Tray(nativeImage.createFromBitmap(px, { width: 16, height: 16 }));
-  tray.setToolTip('Live Wallpaper Engine'); tray.on('double-click', openUI); updateTray();
+  tray.setToolTip('Live Wallpapers'); tray.on('double-click', openUI); updateTray();
 }
 
 app.whenReady().then(() => {
