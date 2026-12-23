@@ -51,6 +51,6 @@ jobs:
       - name: Publish GitHub Release with installer
         uses: softprops/action-gh-release@v2
         with:
-          name: Mystic Eye ${{ github.ref_name }}
+          name: Live Wallpapers ${{ github.ref_name }}
           generate_release_notes: true
-          files: dist/Mystic-Eye-Setup-*.exe
+          files: dist/Live-Wallpapers-Setup-*.exe

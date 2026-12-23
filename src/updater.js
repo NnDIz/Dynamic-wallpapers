@@ -25,7 +25,7 @@ function request(url, redirects = 0) {
     if (redirects > 5) return reject(new Error('Слишком много перенаправлений.'));
 
     const req = https.get(parsed, {
-      headers: { 'User-Agent': 'Mystic-Eye-Updater', Accept: 'application/vnd.github+json' },
+      headers: { 'User-Agent': 'Live-Wallpapers-Updater', Accept: 'application/vnd.github+json' },
       timeout: 30000
     }, response => {
       if ([301, 302, 307, 308].includes(response.statusCode)) {
@@ -59,6 +59,13 @@ function compareVersions(a, b) {
   return 0;
 }
 
+function installerAssetNames(version) {
+  return [
+    `live-wallpapers-setup-${version}.exe`,
+    `mystic-eye-setup-${version}.exe`
+  ];
+}
+
 function validateDigest(digest) {
   if (digest == null || digest === '') return null;
   const match = /^sha256:([a-f0-9]{64})$/i.exec(String(digest));
@@ -76,17 +83,17 @@ async function check(currentVersion) {
 
   const version = String(release.tag_name || '').replace(/^v/, '');
   parseVersion(version);
-  const assetName = `Mystic-Eye-Setup-${version}.exe`.toLowerCase();
-  const asset = (release.assets || []).find(item => String(item.name).toLowerCase() === assetName);
+  const assetNames = installerAssetNames(version);
+  const asset = (release.assets || []).find(item => assetNames.includes(String(item.name).toLowerCase()));
   if (!asset || !asset.browser_download_url || !Number.isSafeInteger(asset.size) || asset.size <= 0) {
-    throw new Error('В последнем GitHub-релизе не найден корректный установщик Mystic Eye.');
+    throw new Error('В последнем GitHub-релизе не найден корректный установщик Live Wallpapers.');
   }
 
   return {
     available: compareVersions(version, currentVersion) > 0,
     currentVersion,
     version,
-    name: release.name || `Mystic Eye ${version}`,
+    name: release.name || `Live Wallpapers ${version}`,
     notes: String(release.body || '').slice(0, 4000),
     downloadUrl: asset.browser_download_url,
     size: asset.size,
@@ -96,7 +103,7 @@ async function check(currentVersion) {
 }
 
 async function download(info, onProgress = () => {}) {
-  const file = path.join(os.tmpdir(), `Mystic-Eye-Setup-${info.version}.exe`);
+  const file = path.join(os.tmpdir(), `Live-Wallpapers-Setup-${info.version}.exe`);
   const partial = file + '.part';
   const response = await request(info.downloadUrl);
   const declaredLength = Number(response.headers['content-length']);
@@ -168,4 +175,4 @@ function install(file, quit) {
   });
 }
 
-module.exports = { check, download, install, compareVersions, parseVersion, validateDigest };
+module.exports = { check, download, install, compareVersions, parseVersion, validateDigest, installerAssetNames };

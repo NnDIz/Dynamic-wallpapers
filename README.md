@@ -1,4 +1,4 @@
-# Live Wallpaper Engine
+# Live Wallpapers
 
 A modular Windows desktop application for interactive live wallpapers. The first included wallpaper is Mystic Eye.
 
@@ -25,9 +25,11 @@ The script removes only the previous build output in `dist\`, installs the exact
 
 If Mystic Eye is already installed, the NSIS installer upgrades it using the existing stable application ID and product identity. It replaces the installed program files while preserving the user's application data and wallpaper settings. The previous installation is not removed until the new installer has been built successfully.
 
+For upgrade compatibility with existing Mystic Eye installations, the internal NSIS product identity and `appId` are intentionally retained until an in-place migration has been tested on Windows. Do not change those identifiers independently. The updater accepts both legacy Mystic Eye release assets and the new Live Wallpapers asset name.
+
 The generated installer is:
 
-`dist/Mystic-Eye-Setup-<version>.exe`
+`dist/Live-Wallpapers-Setup-<version>.exe`
 
 ## In-app updates
 
@@ -38,7 +40,7 @@ To publish an update:
 1. Increase `version` in `package.json` and synchronize the root version in `package-lock.json`.
 2. Commit and merge the change to `main`.
 3. Create and push a matching version tag, for example `v1.0.3`.
-4. GitHub Actions builds the Windows installer and attaches `Mystic-Eye-Setup-1.0.3.exe` to the GitHub Release.
+4. GitHub Actions builds the Windows installer and attaches `Live-Wallpapers-Setup-1.0.3.exe` to the GitHub Release.
 
 The updater reads only the latest public release and requires the installer asset name to match the release tag. Do not publish a release without the matching `.exe` asset.
 
