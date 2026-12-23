@@ -59,6 +59,13 @@ function compareVersions(a, b) {
   return 0;
 }
 
+function installerAssetNames(version) {
+  return [
+    `live-wallpapers-setup-${version}.exe`,
+    `mystic-eye-setup-${version}.exe`
+  ];
+}
+
 function validateDigest(digest) {
   if (digest == null || digest === '') return null;
   const match = /^sha256:([a-f0-9]{64})$/i.exec(String(digest));
@@ -76,8 +83,8 @@ async function check(currentVersion) {
 
   const version = String(release.tag_name || '').replace(/^v/, '');
   parseVersion(version);
-  const assetName = `Live-Wallpapers-Setup-${version}.exe`.toLowerCase();
-  const asset = (release.assets || []).find(item => String(item.name).toLowerCase() === assetName);
+  const assetNames = installerAssetNames(version);
+  const asset = (release.assets || []).find(item => assetNames.includes(String(item.name).toLowerCase()));
   if (!asset || !asset.browser_download_url || !Number.isSafeInteger(asset.size) || asset.size <= 0) {
     throw new Error('В последнем GitHub-релизе не найден корректный установщик Live Wallpapers.');
   }
@@ -168,4 +175,4 @@ function install(file, quit) {
   });
 }
 
-module.exports = { check, download, install, compareVersions, parseVersion, validateDigest };
+module.exports = { check, download, install, compareVersions, parseVersion, validateDigest, installerAssetNames };
