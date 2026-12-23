@@ -1,4 +1,4 @@
-# Live Wallpaper Engine
+# Live Wallpapers
 
 A modular Windows desktop application for interactive live wallpapers. The first included wallpaper is Mystic Eye.
 
@@ -38,7 +38,7 @@ To publish an update:
 1. Increase `version` in `package.json` and synchronize the root version in `package-lock.json`.
 2. Commit and merge the change to `main`.
 3. Create and push a matching version tag, for example `v1.0.3`.
-4. GitHub Actions builds the Windows installer and attaches `Mystic-Eye-Setup-1.0.3.exe` to the GitHub Release.
+4. GitHub Actions builds the Windows installer and attaches `Live-Wallpapers-Setup-1.0.3.exe` to the GitHub Release.
 
 The updater reads only the latest public release and requires the installer asset name to match the release tag. Do not publish a release without the matching `.exe` asset.
 
