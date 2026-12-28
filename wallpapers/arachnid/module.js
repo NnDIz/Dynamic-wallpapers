@@ -1,13 +1,38 @@
-registerWallpaper(() => {
- let c,x,cfg={},t=0,mouse={x:0,y:0},p={x:0,y:0};
- const line=(a,b,w,col)=>{x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.lineWidth=w;x.strokeStyle=col;x.lineCap='round';x.stroke();};
- return {
- initialize({canvas}){c=canvas;x=c.getContext('2d');},applySettings(s){cfg=s||{};},onMouseMove(a,b){mouse={x:a,y:b};},
- update(dt){t+=dt;const k=1-Math.exp(-dt*(cfg.speed||5));p.x+=(mouse.x-p.x)*k;p.y+=(mouse.y-p.y)*k;},
- render(){const h=c.height,w=c.width;x.setTransform(h,0,0,-h,w/2,h/2);x.fillStyle='#070812';x.fillRect(-w/h/2,-.5,w/h,1);
- const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,.48);g.addColorStop(0,(cfg.glow||'#8739d7')+'44');g.addColorStop(1,'#07081200');x.fillStyle=g;x.fillRect(-w/h/2,-.5,w/h,1);
- x.save();x.translate(p.x,p.y);for(let side of [-1,1])for(let i=0;i<4;i++){const y=(i-1.5)*.045,phase=t*8+i*1.6+(side<0?Math.PI:0),knee={x:side*(.10+i*.008),y:y+.035},foot={x:side*(.17+i*.01)+Math.sin(phase)*.025,y:y+.025+Math.cos(phase)*.025};line({x:side*.025,y},knee,.009,'#24152e');line(knee,foot,.006,'#bd80e9');x.beginPath();x.arc(foot.x,foot.y,.006,0,7);x.fillStyle='#ead0ff';x.fill();}
- x.shadowColor=cfg.glow||'#8739d7';x.shadowBlur=22;x.beginPath();x.ellipse(-.005,0,.052,.066,0,0,7);x.fillStyle='#17121e';x.fill();x.lineWidth=.006;x.strokeStyle='#b76be5';x.stroke();x.beginPath();x.ellipse(.045,.002,.033,.026,0,0,7);x.fillStyle='#25142d';x.fill();x.stroke();x.shadowBlur=0;x.fillStyle='#f0d7ff';x.beginPath();x.arc(.055,.014,.006,0,7);x.fill();x.restore();x.setTransform(1,0,0,1,0,0);},
- dispose(){x=null;}
- };
-});
+// Чёрная вдова
+(() => {
+  const legs = [];
+  const foot = [[.27, .10], [.14, .23], [-.07, .22], [-.24, .13]];
+  const len = [[.14, .19], [.12, .16], [.11, .15], [.14, .18]];
+  for (const side of [-1, 1]) foot.forEach(([f, l], i) => legs.push({
+    hip: [.05 - i * .022, side * .025], foot: [f, side * l], bend: side * (i < 2 ? 1 : -1),
+    group: (i + (side > 0 ? 1 : 0)) % 2, len: len[i] }));
+  registerWallpaper(() => Creature.module({
+    legs, reach: .4, keep: .12,
+    speed: c => (c.speed || 5) * .045,
+    look: c => ({ base: [.028, .026, .032], mark: [.62, .015, .01], tint: Creature.rgb(c.glow || '#8739d7'), web: 1 }),
+    parts(w, t, attack, mouse) {
+      const k = w.scale, P = [], at = (f, l) => w.world(f, l);
+      const add = (a, b, ra, rb, z, m) => P.push([a, b, ra * k, rb * k, z, m]);
+      legs.forEach((g, i) => {
+        const s = w.leg(i, ...g.len), z = .03 + s.lift * .02;
+        const mid = (a, b, q) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
+        const m1 = mid(s.hip, s.knee, .45), m2 = mid(s.knee, s.foot, .6);
+        add(s.hip, m1, .014, .011, z, 0); add(m1, s.knee, .012, .009, z + .02, 0);
+        add(s.knee, m2, .0085, .006, z, 0); add(m2, s.foot, .0055, .0022, z - .02, 1);
+      });
+      const breathe = 1 + .025 * Math.sin(t * 2.1);
+      add(at(-.088, 0), at(-.13, 0), .066 * breathe, .078 * breathe, .04, 2);
+      add(at(0, 0), at(-.04, 0), .012, .014, .05, 0);                 // талия
+      add(at(.045, 0), at(.005, 0), .028, .04, .045, 0);              // головогрудь
+      const tw = Math.max(0, Math.sin(t * 3.7) * Math.sin(t * .9)) * .012 + attack * .03;
+      for (const s of [-1, 1]) {
+        add(at(.07, s * .012), at(.095 + attack * .02, s * .007), .011, .004, .055, 0); // хелицеры
+        add(at(.055, s * .025), at(.10, s * .048), .008, .006, .05, 1);                 // педипальпы
+        add(at(.10, s * .048), at(.13 + tw, s * .03), .006, .0035, .04, 1);
+        for (const [f, l, r] of [[.066, .008, .0052], [.057, .02, .0038]])
+          add(at(f, s * l), at(f, s * l), r, r, .09, 3);              // глаза
+      }
+      return P;
+    }
+  }));
+})();

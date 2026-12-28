@@ -1,13 +1,55 @@
-registerWallpaper(() => {
- let c,x,cfg={},t=0,mouse={x:0,y:0},p={x:0,y:0},strike=0,crack=0,hit={x:0,y:0};
- const seg=(a,b,w,col)=>{x.beginPath();x.moveTo(a.x,a.y);x.quadraticCurveTo((a.x+b.x)/2+w,(a.y+b.y)/2,a.x+(b.x-a.x)*.78,b.y+(a.y-b.y)*.78);x.lineTo(b.x,b.y);x.lineWidth=w*1.5;x.lineCap='round';x.strokeStyle=col;x.stroke();};
- return {initialize({canvas}){c=canvas;x=c.getContext('2d');},applySettings(s){cfg=s||{};},onMouseMove(a,b){mouse={x:a,y:b};},onMouseClick(a,b){strike=1;crack=1.5;hit={x:a,y:b};},
- update(dt){t+=dt;const k=1-Math.exp(-dt*(cfg.follow||2.8));p.x+=(mouse.x*.42-p.x)*k;p.y+=(mouse.y*.42-p.y)*k;strike=Math.max(0,strike-dt*2.4);crack=Math.max(0,crack-dt);},
- render(){const h=c.height,w=c.width;x.setTransform(h,0,0,-h,w/2,h/2);x.fillStyle='#090907';x.fillRect(-w/h/2,-.5,w/h,1);const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,.5);g.addColorStop(0,'#a85d1b33');g.addColorStop(1,'#09090700');x.fillStyle=g;x.fillRect(-w/h/2,-.5,w/h,1);
- x.save();x.translate(p.x,p.y);x.rotate(Math.sin(t)*.04);const tail=[{x:-.01,y:.03},{x:-.07,y:.09},{x:-.10,y:.17},{x:-.07,y:.24},{x:-.01-strike*.15,y:.29+strike*.07}];for(let i=0;i<4;i++){seg(tail[i],tail[i+1],.014,'#a95d26');x.beginPath();x.arc(tail[i].x,tail[i].y,.012,0,7);x.fillStyle='#e4a34e';x.fill();}
- x.beginPath();x.moveTo(tail[4].x-.02,tail[4].y);x.quadraticCurveTo(tail[4].x+.02,tail[4].y+.05,tail[4].x+.04,tail[4].y+.02);x.quadraticCurveTo(tail[4].x+.01,tail[4].y-.02,tail[4].x-.02,tail[4].y);x.fillStyle='#f2bd61';x.fill();
- for(let side of [-1,1])for(let i=0;i<3;i++)seg({x:side*.025,y:-.01-i*.018},{x:side*(.09+i*.012),y:-.05-i*.045},.009,'#b87937');
- x.beginPath();x.ellipse(0,0,.09,.055,0,0,7);x.fillStyle='#63351d';x.fill();x.lineWidth=.009;x.strokeStyle='#e0a04c';x.stroke();x.beginPath();x.ellipse(.01,.005,.056,.033,0,0,7);x.fillStyle='#a65d28';x.fill();for(let i=-2;i<=2;i++){x.beginPath();x.arc(i*.022,.012,.006,0,7);x.fillStyle='#ffdb8a';x.fill();}x.restore();
- if(crack>0){x.save();x.translate(hit.x,hit.y);x.globalAlpha=Math.min(1,crack*1.5);x.strokeStyle='#f6d8a1';x.lineWidth=.0025;for(let i=0;i<9;i++){const a=i*Math.PI*2/9;x.beginPath();x.moveTo(0,0);for(let j=1;j<=4;j++){const r=.045*j;x.lineTo(Math.cos(a+(j%2?1:-1)*.08)*r,Math.sin(a+(j%2?1:-1)*.08)*r);}x.stroke();}x.restore();}x.setTransform(1,0,0,1,0,0);},dispose(){x=null;}
- };
-});
+// Скорпион: сегментированный панцирь, клешни, дугообразный хвост с жалом
+(() => {
+  const legs = [];
+  const foot = [[.13, .17], [.03, .21], [-.09, .21], [-.2, .18]];
+  for (const side of [-1, 1]) foot.forEach(([f, l], i) => legs.push({
+    hip: [.04 - i * .03, side * .04], foot: [f, side * l], bend: side * (i < 2 ? 1 : -1),
+    group: (i + (side > 0 ? 1 : 0)) % 2 }));
+  registerWallpaper(() => Creature.module({
+    legs, reach: .46, keep: .24, cracks: true,
+    speed: c => (c.follow || 2.8) * .08,
+    look: () => ({ base: [.2, .095, .03], tint: [1, .6, .22] }),
+    parts(w, t, attack) {
+      const k = w.scale, P = [], at = (f, l) => w.world(f, l);
+      const add = (a, b, ra, rb, z, m = 0) => P.push([a, b, ra * k, rb * k, z, m]);
+      legs.forEach((g, i) => {
+        const s = w.leg(i, .11, .13), z = .015 + s.lift * .02;
+        const m = [(s.knee[0] + s.foot[0]) / 2, (s.knee[1] + s.foot[1]) / 2];
+        add(s.hip, s.knee, .015, .011, z); add(s.knee, m, .01, .007, z); add(m, s.foot, .006, .0022, z - .01, 1);
+      });
+      add(at(.085, 0), at(.02, 0), .042, .056, .03);                  // головогрудь
+      for (let i = 0; i < 6; i++) {                                    // тергиты
+        const f = -.005 - i * .027, wd = .055 - Math.abs(i - 2) * .006;
+        add(at(f, -wd * .45), at(f, wd * .45), wd * .56, wd * .56, .02 + i * .006);
+      }
+      for (const s of [-1, 1]) {
+        const snap = .5 + .5 * Math.sin(t * 1.3 + s), sw = Math.sin(t * .8 + s * 2) * .012;
+        const e = at(.11, s * .11), h = at(.2, s * (.105 + sw)), j = at(.235, s * (.1 + sw));
+        add(at(.075, s * .035), e, .016, .019, .035); add(e, h, .02, .022, .04);
+        add(h, j, .034, .027, .045);                                   // ладонь клешни
+        const open = .012 + snap * .022 * (1 - attack);
+        for (const [q, len] of [[1, .315], [-1, .295]]) {
+          const mid = at(.275, s * (.1 + sw + q * (open + .008)));
+          add(at(.24, s * (.1 + sw + q * .012)), mid, .012, .008, .05);
+          add(mid, at(len, s * (.1 + sw + q * open * .25)), .008, .0018, .05);
+        }
+        add(at(.095, s * .014), at(.125, s * .01), .011, .005, .05);  // хелицеры
+        add(at(.072, s * .011), at(.072, s * .011), .006, .006, .1, 3); // глаза
+      }
+      // хвост: в покое загнут над спиной, при ударе выбрасывается вперёд
+      const hitK = Math.sin(Math.PI * attack), sway = Math.sin(t * 1.1) * .018;
+      const tail = [[-.15, 0], [-.2, .005], [-.245, .025], [-.265, .068], [-.235, .108], [-.18, .118]]
+        .map(([f, l], i) => { const q = i / 5; return at(f + hitK * q * q * .42, l * (1 - hitK * .8) + sway * q); });
+      for (let i = 0; i < 5; i++) {
+        const r = .024 - i * .0012;
+        add(tail[i], tail[i + 1], r * .8, r, .06 + i * .022);
+      }
+      const bulb = at(-.13 + hitK * .45, .108 * (1 - hitK * .8) + sway);
+      add(tail[5], bulb, .018, .027, .185);
+      const tip = at(-.085 + hitK * .47, .088 * (1 - hitK * .8) + sway);
+      add(bulb, at(-.095 + hitK * .465, .108 * (1 - hitK * .8) + sway), .012, .006, .19);
+      add(at(-.095 + hitK * .465, .108 * (1 - hitK * .8) + sway), tip, .006, .001, .19, 3);
+      return P;
+    }
+  }));
+})();
