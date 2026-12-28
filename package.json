@@ -1,6 +1,6 @@
 {
   "name": "mystic-eye",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -18,7 +18,7 @@
   "description": "Модульная платформа интерактивных живых обоев для Windows",
   "build": {
     "appId": "com.mysticeye.wallpaper",
-    "productName": "Mystic Eye",
+    "productName": "Live Wallpapers",
     "artifactName": "Mystic-Eye-Setup-${version}.${ext}",
     "npmRebuild": false,
     "asarUnpack": [
@@ -33,8 +33,10 @@
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Mystic Eye",
+      "shortcutName": "Live Wallpapers",
       "runAfterFinish": true
     }
-  }
+  },
+  "productName": "Live Wallpapers",
+  "artifactName": "Mystic-Eye-Setup-${version}.${ext}"
 }

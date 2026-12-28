@@ -13,7 +13,7 @@ color 0B
 
 echo.
 echo  ==========================================================
-echo           LIVE WALLPAPER ENGINE - BUILD ^& UPDATE
+echo           LIVE WALLPAPERS - BUILD ^& UPDATE
 echo  ==========================================================
 echo.
 echo  This script will:
@@ -102,7 +102,7 @@ if /I "%BUILD_SKIP_INSTALL%"=="1" goto :success
 
 echo.
 echo [5/5] Starting the new installer...
-echo The NSIS installer will replace the previous Mystic Eye version.
+echo The NSIS installer will replace the previous Live Wallpapers version.
 echo Existing app data and wallpaper settings will be preserved.
 echo.
 start /wait "" "%INSTALLER%"
@@ -114,7 +114,7 @@ if errorlevel 1 (
 :success
 echo.
 echo  ==========================================================
-echo   SUCCESS - Mystic Eye %APP_VERSION% is ready.
+echo   SUCCESS - Live Wallpapers %APP_VERSION% is ready.
 echo   Installer: %INSTALLER%
 echo  ==========================================================
 echo.
