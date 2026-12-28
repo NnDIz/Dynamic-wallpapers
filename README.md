@@ -1,6 +1,6 @@
 # Live Wallpaper Engine
 
-A modular Windows desktop application for interactive live wallpapers. The first included wallpaper is Mystic Eye.
+A modular Windows desktop application for interactive live wallpapers. The first included wallpaper is Live Wallpapers.
 
 ## Current status
 
@@ -23,7 +23,7 @@ Requirements:
 
 The script removes only the previous build output in `dist\`, installs the exact locked dependencies, runs tests, builds a fresh installer, and launches it.
 
-If Mystic Eye is already installed, the NSIS installer upgrades it using the existing stable application ID and product identity. It replaces the installed program files while preserving the user's application data and wallpaper settings. The previous installation is not removed until the new installer has been built successfully.
+If Live Wallpapers is already installed, the NSIS installer upgrades it using the existing stable application ID and product identity. It replaces the installed program files while preserving the user's application data and wallpaper settings. The previous installation is not removed until the new installer has been built successfully.
 
 The generated installer is:
 
