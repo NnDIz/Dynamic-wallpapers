@@ -18,7 +18,7 @@
   "description": "Модульная платформа интерактивных живых обоев для Windows",
   "build": {
     "appId": "com.mysticeye.wallpaper",
-    "productName": "Mystic Eye",
+    "productName": "Live Wallpapers",
     "artifactName": "Mystic-Eye-Setup-${version}.${ext}",
     "npmRebuild": false,
     "asarUnpack": [
