@@ -1,6 +1,6 @@
 # Live Wallpaper Engine
 
-A modular Windows desktop application for interactive live wallpapers. The first included wallpaper is Live Wallpapers.
+A modular Windows desktop application for interactive live wallpapers. Includes Mystic Eye, Arachnid, Scorpion and The Cipher.
 
 ## Current status
 
