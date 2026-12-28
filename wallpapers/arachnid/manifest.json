@@ -1,1 +1,39 @@
-{"id":"arachnid","name":"Black Widow","category":"Существа","apiVersion":1,"version":"2.0.0","description":"Чёрная вдова на паутине: переступает лапами и идёт за курсором.","accent":["#7136a8","#d9a5ff"],"capabilities":["mouseTracking","colors"],"scripts":["../_shared/creature.js","module.js"],"settings":[{"key":"speed","label":"Скорость следования","type":"range","min":1,"max":10,"step":0.5,"default":5,"group":"Поведение","capability":"mouseTracking"},{"key":"glow","label":"Свечение","type":"color","default":"#8739d7","group":"Внешний вид","capability":"colors"},{"key":"size","label":"Размер","type":"range","min":0.6,"max":1.6,"step":0.05,"default":1,"group":"Внешний вид"}]}
+{
+  "id": "arachnid",
+  "name": "Black Widow",
+  "category": "Существа",
+  "apiVersion": 1,
+  "version": "3.0.0",
+  "description": "Объёмная чёрная вдова с лакированным панцирем, восемью анимированными лапами и паутиной.",
+  "accent": [
+    "#7136a8",
+    "#d9a5ff"
+  ],
+  "capabilities": [
+    "mouseTracking",
+    "colors"
+  ],
+  "scripts": [
+    "../_shared/premium-creature.js",
+    "module.js"
+  ],
+  "settings": [
+    {
+      "key": "size",
+      "label": "Размер",
+      "type": "range",
+      "min": 0.6,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1,
+      "group": "Внешний вид"
+    },
+    {
+      "key": "glow",
+      "label": "Цвет контрового свечения",
+      "type": "color",
+      "default": "#9a55dc",
+      "group": "Внешний вид"
+    }
+  ]
+}

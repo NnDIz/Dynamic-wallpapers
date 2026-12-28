@@ -1,1 +1,40 @@
-{"id":"scorpion","name":"Scorpion","category":"Существа","apiVersion":1,"version":"2.0.0","description":"Скорпион идёт за курсором. Щелчок: удар хвостом и трещины на стекле.","accent":["#8b451d","#f0b65c"],"capabilities":["mouseTracking","interaction"],"scripts":["../_shared/creature.js","module.js"],"settings":[{"key":"follow","label":"Скорость следования","type":"range","min":0.8,"max":6,"step":0.2,"default":2.8,"group":"Поведение","capability":"mouseTracking"},{"key":"size","label":"Размер","type":"range","min":0.6,"max":1.6,"step":0.05,"default":1,"group":"Внешний вид"}]}
+{
+  "id": "scorpion",
+  "name": "Scorpion",
+  "category": "Существа",
+  "apiVersion": 1,
+  "version": "3.0.0",
+  "description": "Объёмный бронированный скорпион с сегментированным хвостом, подвижными клешнями и ударом по щелчку.",
+  "accent": [
+    "#8b451d",
+    "#f0b65c"
+  ],
+  "capabilities": [
+    "mouseTracking",
+    "interaction",
+    "colors"
+  ],
+  "scripts": [
+    "../_shared/premium-creature.js",
+    "module.js"
+  ],
+  "settings": [
+    {
+      "key": "size",
+      "label": "Размер",
+      "type": "range",
+      "min": 0.6,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1,
+      "group": "Внешний вид"
+    },
+    {
+      "key": "glow",
+      "label": "Цвет контрового свечения",
+      "type": "color",
+      "default": "#e58a31",
+      "group": "Внешний вид"
+    }
+  ]
+}
