@@ -1,7 +1,7 @@
 // Premium ray-marched 3D renderer for the built-in creature wallpapers.
 window.PremiumCreature=(()=>{
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-const FS=\`
+const FS=`
 precision highp float;
 uniform vec2 res,mouse;uniform float time,attack,size;uniform vec3 tint;uniform int kind;
 float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -32,7 +32,7 @@ vec3 N(vec3 p){float e=.0015;return normalize(vec3(scene(p+vec3(e,0,0)).x-scene(
 vec3 M(vec3 p,float id){if(id<1.5){if(kind==0){return vec3(.018,.021,.032);}return kind==1?vec3(.12,.047,.018):vec3(.55,.32,.08);}if(id<2.5)return kind==0?vec3(.12,.012,.024):vec3(.55,.22,.05);if(id<3.5)return kind==0?vec3(.035,.04,.055):vec3(.22,.11,.045);if(id<4.5)return kind==2?vec3(.95,.84,.58):vec3(.95,.12,.065);if(id<5.5)return tint*1.8;if(id<6.5)return vec3(.045,.018,.012);return vec3(1.,.95,.8);}
 vec3 BG(vec2 uv){float r=length(uv);vec3 c=mix(vec3(.008,.011,.021),vec3(.025,.018,.043),(1.-smoothstep(0.,.9,r)));c+=tint*exp(-r*2.8)*.07;vec2 cell=floor(uv*90.);c+=vec3(.6,.7,.9)*step(.997,H(cell))*(.55+.45*sin(time*1.6+H(cell)*8.));if(kind==0){float a=atan(uv.y,uv.x),w=abs(sin(a*12.+r*2.))+abs(sin(r*35.));c+=vec3(.22,.15,.31)*smoothstep(1.96,2.,w)*exp(-r*1.7)*.15;}if(kind==2){float z=(1.-smoothstep(0.,.012,abs(r-.67+.018*sin(atan(uv.y,uv.x)*3.+time)));c+=tint*z*.12;}return c;}
 void main(){vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;vec3 col=BG(uv),ro=vec3(0.,0.,3.25),rd=normalize(vec3(uv*1.02,-2.7)),p=ro;float t=0.,id=0.;for(int i=0;i<64;i++){p=ro+rd*t;vec2 h=scene(p);if(h.x<.0015){id=h.y;break;}t+=max(h.x*.78,.004);if(t>6.)break;}if(id>0.&&t<6.){vec3 n=N(p),l=normalize(vec3(-.48,.68,.72)),v=normalize(ro-p),h=normalize(l+v),base=M(p,id);float dif=max(dot(n,l),0.),sp=pow(max(dot(n,h),0.),id<3.5?48.:88.),rim=pow(1.-max(dot(n,v),0.),2.);col=base*(.22+dif*.92)+vec3(.8,.88,1.)*sp*.58+tint*rim*.34;if(kind==1&&id>1.5&&id<2.5)col+=vec3(1.,.25,.025)*sin(clamp(attack,0.,1.)*3.14159)*.42;col=mix(BG(uv),col,exp(-t*.08));}col*=1.-smoothstep(.35,1.1,length(uv))*.42;col+=(H(gl_FragCoord.xy)-.5)/255.;col=pow(max(col,0.),vec3(.92));gl_FragColor=vec4(col,1.);}
-\`;
+`;
 function rgb(v){let h=String(v||'#9858dc').replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255||0);}
 function create(type){let canvas,gl,program,U={},cfg={},time=0,mouse={x:0,y:0},left=0;const kind=type==='spider'?0:type==='scorpion'?1:2;
 function compile(t,s){let x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error('Premium shader: '+gl.getShaderInfoLog(x));return x;}
