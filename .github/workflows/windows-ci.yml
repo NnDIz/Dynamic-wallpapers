@@ -46,6 +46,9 @@ jobs:
           node --check src/preload.js
           node --check src/host.js
           node --check wallpapers/mystic-eye/module.js
+          node --check wallpapers/arachnid/module.js
+          node --check wallpapers/scorpion/module.js
+          node --check wallpapers/cipher/module.js
 
       - name: Run test suite
         run: npm test
